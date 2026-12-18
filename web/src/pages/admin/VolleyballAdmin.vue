@@ -2,30 +2,30 @@
   <div class="admin-page" v-if="state">
     <header class="topbar">
       <div>
-        <h1>BSL Admin Panel</h1>
+        <h1>BSL Yönetim Paneli</h1>
         <p class="subtitle">Maç yönetimi ve canlı skor kontrolü</p>
       </div>
 
       <div class="topbar-stats">
         <div class="stat-pill">
-          <span>Stage</span>
-          <strong>{{ state.meta.stage?.toUpperCase() }}</strong>
+          <span>Maç Aşaması</span>
+          <strong>{{ stageLabel(state.meta.stage) }}</strong>
         </div>
         <div class="stat-pill">
-          <span>Format</span>
-          <strong>{{ state.meta.format?.toUpperCase() }}</strong>
+          <span>Maç Formatı</span>
+          <strong>{{ formatLabel(state.meta.format) }}</strong>
         </div>
         <div class="stat-pill">
           <span>Set</span>
           <strong>{{ state.match.currentSet }}</strong>
         </div>
         <div class="stat-pill">
-          <span>Serve</span>
-          <strong>{{ state.match.serve || "-" }}</strong>
+          <span>Servis</span>
+          <strong>{{ serveLabel(state.match.serve) }}</strong>
         </div>
         <div class="stat-pill">
-          <span>Status</span>
-          <strong>{{ state.match.status }}</strong>
+          <span>Durum</span>
+          <strong>{{ statusLabel(state.match.status) }}</strong>
         </div>
       </div>
     </header>
@@ -39,20 +39,20 @@
           </div>
 
           <div class="field">
-            <label>Match Stage</label>
+            <label>Maç Aşaması</label>
             <select v-model="stage" @change="setStage(stage)">
-              <option value="group">Group</option>
-              <option value="semi">Semi</option>
+              <option value="group">Grup Aşaması</option>
+              <option value="semi">Yarı Final</option>
               <option value="final">Final</option>
             </select>
           </div>
 
           <div class="info-box">
-            Şu an: <b>{{ state.meta.format.toUpperCase() }}</b> —
-            setsToWin: <b>{{ state.meta.setsToWin }}</b> —
-            currentSet: <b>{{ state.match.currentSet }}</b>
+            Şu an: <b>{{ formatLabel(state.meta.format) }}</b> —
+            Kazanılması gereken set: <b>{{ state.meta.setsToWin }}</b> —
+            Aktif set: <b>{{ state.match.currentSet }}</b>
             <br />
-            5. set olursa hedef <b>15</b>, diğer setler <b>25</b> (+2 fark).
+            {{ state.meta.maxSets }}. set olursa hedef <b>15</b>, diğer setler <b>25</b> (+2 fark).
           </div>
         </section>
 
@@ -63,7 +63,7 @@
 
           <div class="team-grid">
             <div class="team-card team-a">
-              <h3>Takım A</h3>
+              <h3>{{ displayTeam('A') }}</h3>
 
               <div class="field">
                 <label>Takım Adı</label>
@@ -93,13 +93,13 @@
 
                 <div class="action-row two">
                   <button class="btn secondary" @click="saveLineup('A')">Kaydet</button>
-                  <button class="btn teamA" @click="showLineup('A')">Takım A Listele</button>
+                  <button class="btn teamA" @click="showLineup('A')">{{ displayTeam('A') }} Kadrosunu Göster</button>
                 </div>
               </div>
             </div>
 
             <div class="team-card team-b">
-              <h3>Takım B</h3>
+              <h3>{{ displayTeam('B') }}</h3>
 
               <div class="field">
                 <label>Takım Adı</label>
@@ -129,7 +129,7 @@
 
                 <div class="action-row two">
                   <button class="btn secondary" @click="saveLineup('B')">Kaydet</button>
-                  <button class="btn teamB" @click="showLineup('B')">Takım B Listele</button>
+                  <button class="btn teamB" @click="showLineup('B')">{{ displayTeam('B') }} Kadrosunu Göster</button>
                 </div>
               </div>
             </div>
@@ -138,7 +138,7 @@
 
         <section class="panel">
           <div class="panel-head">
-            <h2>Pregame Ekranı</h2>
+            <h2>Maç Öncesi Ekranı</h2>
           </div>
 
           <div class="field">
@@ -151,8 +151,8 @@
           </div>
 
           <div class="action-row two">
-            <button class="btn secondary" @click="togglePregame(true)">Pregame Aç</button>
-            <button class="btn danger" @click="togglePregame(false)">Pregame Kapat</button>
+            <button class="btn secondary" @click="togglePregame(true)">Maç Öncesi Ekranını Aç</button>
+            <button class="btn danger" @click="togglePregame(false)">Maç Öncesi Ekranını Kapat</button>
           </div>
         </section>
       </div>
@@ -166,108 +166,92 @@
 
           <div class="scoreboard-preview">
             <div class="score-team score-a">
-              <span class="team-name">{{ state.teams.A.name }}</span>
+              <span class="team-name">{{ displayTeam('A') }}</span>
               <strong>{{ state.teams.A.points }}</strong>
-              <small>Set: {{ state.teams.A.setsWon }}</small>
+              <small>Kazanılan set: {{ state.teams.A.setsWon }}</small>
             </div>
 
             <div class="score-meta">
               <span>Set {{ state.match.currentSet }}</span>
-              <span>Serve: {{ state.match.serve || "-" }}</span>
+              <span>Servis: {{ serveLabel(state.match.serve) }}</span>
             </div>
 
             <div class="score-team score-b">
-              <span class="team-name">{{ state.teams.B.name }}</span>
+              <span class="team-name">{{ displayTeam('B') }}</span>
               <strong>{{ state.teams.B.points }}</strong>
-              <small>Set: {{ state.teams.B.setsWon }}</small>
+              <small>Kazanılan set: {{ state.teams.B.setsWon }}</small>
             </div>
           </div>
 
           <div class="control-grid">
             <div class="control-card">
-              <h3>Takım A</h3>
+              <h3>{{ displayTeam('A') }}</h3>
               <div class="btn-stack">
                 <div class="action-row two">
-                  <button class="btn teamA" @click="score('A', +1)">+1 Puan</button>
+                  <button class="btn teamA big" @click="score('A', +1)">+1 Puan</button>
                   <button class="btn dark" @click="score('A', -1)">-1 Puan</button>
-                </div>
-                <div class="action-row two">
-                  <button class="btn teamA" @click="sets('A', +1)">Set +</button>
-                  <button class="btn dark" @click="sets('A', -1)">Set -</button>
-                </div>
-                <div class="action-row two">
-                  <button class="btn teamA" @click="serve('A')">Servis A</button>
-                  <button class="btn dark" @click="timeout('A', -1)">TO -</button>
                 </div>
               </div>
             </div>
 
             <div class="control-card">
-              <h3>Takım B</h3>
+              <h3>{{ displayTeam('B') }}</h3>
               <div class="btn-stack">
                 <div class="action-row two">
-                  <button class="btn teamB" @click="score('B', +1)">+1 Puan</button>
+                  <button class="btn teamB big" @click="score('B', +1)">+1 Puan</button>
                   <button class="btn dark" @click="score('B', -1)">-1 Puan</button>
-                </div>
-                <div class="action-row two">
-                  <button class="btn teamB" @click="sets('B', +1)">Set +</button>
-                  <button class="btn dark" @click="sets('B', -1)">Set -</button>
-                </div>
-                <div class="action-row two">
-                  <button class="btn teamB" @click="serve('B')">Servis B</button>
-                  <button class="btn dark" @click="timeout('B', -1)">TO -</button>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="panel-subtitle">Genel Maç Aksiyonları</div>
+          <div class="panel-subtitle">Genel Maç İşlemleri</div>
 
           <div class="action-row">
-            <button class="btn warning" @click="resetSet()">Reset Current Set Points</button>
+            <button class="btn warning" @click="resetSet()">Aktif Set Puanlarını Sıfırla</button>
           </div>
 
           <div class="action-row two">
-            <button class="btn warning" @click="newMatch(true)">New Match (keep teams)</button>
-            <button class="btn danger" @click="newMatch(false)">New Match (reset teams)</button>
+            <button class="btn warning" @click="newMatch(true)">Yeni Maç (Takımları Koru)</button>
+            <button class="btn danger" @click="newMatch(false)">Yeni Maç (Takımları Sıfırla)</button>
           </div>
 
           <div class="action-row two">
-            <button class="btn secondary" @click="hideCard">Hide Card</button>
-            <button class="btn secondary" @click="showCard('result')">Show Result</button>
+            <button class="btn secondary" @click="hideCard">Kartı Gizle</button>
+            <button class="btn secondary" @click="showCard('result')">Maç Sonucunu Göster</button>
           </div>
 
           <div class="action-row two">
-            <button class="btn teamA" @click="startBreak('A')">Breaktime (A)</button>
-            <button class="btn teamB" @click="startBreak('B')">Breaktime (B)</button>
+            <button class="btn teamA" @click="startBreak('A')">{{ displayTeam('A') }} Molası</button>
+            <button class="btn teamB" @click="startBreak('B')">{{ displayTeam('B') }} Molası</button>
           </div>
 
           <div class="action-row">
-            <button class="btn end" @click="endBreak()">Breaktime Bitir</button>
+            <button class="btn end" @click="endBreak()">Molayı Bitir</button>
           </div>
 
           <div class="status-box">
-            Durum: <b>{{ state.match.status }}</b> —
-            Serve: <b>{{ state.match.serve }}</b> —
-            Timeouts: A <b>{{ state.teams.A.timeouts }}</b> / B
+            Durum: <b>{{ statusLabel(state.match.status) }}</b> —
+            Servis: <b>{{ serveLabel(state.match.serve) }}</b> —
+            Kalan molalar: A <b>{{ state.teams.A.timeouts }}</b> / B
             <b>{{ state.teams.B.timeouts }}</b>
           </div>
         </section>
 
         <section class="panel">
           <div class="panel-head">
-            <h2>Hızlı Linkler</h2>
+            <h2>Hızlı Bağlantılar</h2>
           </div>
 
           <div class="quick-links">
-            <a :href="`/overlay/${matchId}`" target="_blank">Overlay</a>
-            <a :href="`/admin/${matchId}`" target="_blank">Admin</a>
+            <a :href="`/overlay/${matchId}`" target="_blank">Yayın Ekranı</a>
+            <a :href="`/admin/${matchId}`" target="_blank">Yönetim Paneli</a>
           </div>
         </section>
 
         <section class="panel danger-panel">
           <div class="panel-head">
-            <h2>Kritik Aksiyon</h2>
+            <h2>Kritik İşlem</h2>
           </div>
 
           <button class="btn danger big" @click="hideCard">Kartı Kapat</button>
@@ -291,6 +275,25 @@ const teamA = ref("TEAM A");
 const teamB = ref("TEAM B");
 const lineupA = ref([]);
 const lineupB = ref([]);
+
+// Yalnızca arayüzde kullanılan Türkçe etiketler.
+function displayTeam(team) {
+  const name = (team === "A" ? teamA.value : teamB.value)?.trim();
+  return !name || name === `TEAM ${team}` ? `Takım ${team}` : name;
+}
+function stageLabel(value) {
+  return ({ group: "Grup Aşaması", semi: "Yarı Final", final: "Final" })[value] || "—";
+}
+function formatLabel(value) {
+  return ({ bo3: "3 Set Üzerinden", bo5: "5 Set Üzerinden" })[value] || "—";
+}
+function statusLabel(value) {
+  return ({ live: "Canlı", finished: "Tamamlandı" })[value] || "—";
+}
+function serveLabel(team) {
+  return team === "A" || team === "B" ? displayTeam(team) : "—";
+}
+
 
 function addPlayer(team) {
   const target = team === "A" ? lineupA : lineupB;
@@ -416,7 +419,7 @@ async function onPickLogo(e, team) {
 
   if (!res.ok) {
     const txt = await res.text();
-    alert("Upload hata: " + txt);
+    alert("Logo yükleme hatası: " + txt);
     return;
   }
 
@@ -822,4 +825,9 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+
+.control-card h3, .team-name, .stat-pill strong { overflow-wrap: anywhere; }
+.control-card .btn.big { height: 56px; font-size: 16px; }
+.control-card .btn.dark { height: 56px; }
+.btn { min-height: 42px; height: auto; padding: 8px 14px; white-space: normal; }
 </style>
